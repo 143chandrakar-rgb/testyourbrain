@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Funny Troll</title>
+  <style>
+    body{
+      margin:0; height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+      background:linear-gradient(135deg,#7f5cff,#00e5ff);
+      font-family:sans-serif; overflow:hidden; color:#fff;
+    }
+    h1{ margin-bottom:40px; font-size:2rem; }
+    .btn{
+      padding:14px 26px; font-size:18px; font-weight:600;
+      border:none; border-radius:12px; cursor:pointer;
+      background:#fff; color:#333; box-shadow:0 6px 16px rgba(0,0,0,.25);
+      transition: transform .2s;
+    }
+    #buttonBox {
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+    #noBtn {
+      position: relative;
+    }
+    @keyframes shake {
+      0%{transform:translateX(0)}
+      25%{transform:translateX(-5px)}
+      50%{transform:translateX(5px)}
+      75%{transform:translateX(-5px)}
+      100%{transform:translateX(0)}
+    }
+    .shake{ animation:shake 0.4s ease; }
+    canvas{position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none;}
+  </style>
+</head>
+<body>
+  <h1>Are you stupid? 🤔</h1>
+  <div id="buttonBox">
+    <button id="noBtn" class="btn">No</button>
+    <button id="yesBtn" class="btn">Yes</button>
+  </div>
+  <canvas id="confetti"></canvas>
+
+  <script>
+    const noBtn = document.getElementById('noBtn');
+    const yesBtn = document.getElementById('yesBtn');
+    const canvas = document.getElementById('confetti');
+    const ctx = canvas.getContext('2d');
+
+    function resize(){ canvas.width = innerWidth; canvas.height = innerHeight; }
+    resize(); window.addEventListener('resize', resize);
+
+    function randomPosition(){
+      noBtn.style.position = "absolute"; 
+      const x = Math.random() * (window.innerWidth - noBtn.offsetWidth);
+      const y = Math.random() * (window.innerHeight - noBtn.offsetHeight);
+      noBtn.style.left = x + 'px';
+      noBtn.style.top = y + 'px';
+      noBtn.classList.add('shake');
+      setTimeout(()=>noBtn.classList.remove('shake'),400);
+      playBoing();
+    }
+
+    noBtn.addEventListener('mouseenter', randomPosition);
+    noBtn.addEventListener('touchstart', randomPosition);
+
+    yesBtn.addEventListener('click', ()=>{
+      document.body.innerHTML = '<h1 style="color:white; text-align:center;">I know you are stupid 😂</h1><canvas id="confetti"></canvas>';
+      launchConfetti();
+      playLaugh();
+    });
+
+    // Offline sounds (dummy base64)
+    const boingSound = "data:audio/mp3;base64,//uQxAAAAAAAAAAAAAAAA..."; 
+    const laughSound = "data:audio/mp3;base64,//uQxAAAAAAAAAAAAAAAA...";
+
+    function playBoing(){ new Audio(boingSound).play(); }
+    function playLaugh(){ new Audio(laughSound).play(); }
+
+    // Confetti animation
+    let pieces=[]; let animation;
+    function launchConfetti(){
+      pieces=[];
+      for(let i=0;i<150;i++){
+        pieces.push({x:innerWidth/2,y:innerHeight/2,r:2+Math.random()*4,c:`hsl(${Math.random()*360},100%,60%)`,vx:(Math.random()-0.5)*10,vy:(Math.random()-0.5)*10});
+      }
+      cancelAnimationFrame(animation);
+      tick();
+    }
+    function tick(){
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      pieces.forEach(p=>{
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+        ctx.fillStyle=p.c; ctx.fill();
+        p.x+=p.vx; p.y+=p.vy; p.vy+=0.1;
+      });
+      animation=requestAnimationFrame(tick);
+    }
+  </script>
+</body>
+</html>
